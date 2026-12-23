@@ -1,0 +1,18 @@
+# Build output
+out/
+build/
+dist/
+.venv/
+__pycache__/
+*.apk
+*.idsig
+*.exe
+*.zip
+
+# Never publish: signing keys, firmware, device backups, recordings
+*.jks
+*.keystore
+*.bin
+*.img
+*.wav
+*.log
