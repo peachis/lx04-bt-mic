@@ -1,5 +1,7 @@
 # LX04 蓝牙麦克风
 
+**中文** · [English](README.en.md)
+
 把已 root 的小爱触屏音箱（LX04）变成电脑的**蓝牙音箱 + 高音质麦克风**，同时当一个离线时钟。
 
 ![界面](docs/screen.png)
@@ -32,6 +34,8 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 adb install -r app\lx04-mic.apk
 adb shell cmd package set-home-activity com.lx04.mic/.Main
 ```
+
+`JAVA_HOME` 要指向 JDK 目录。
 
 电脑端，需要 Python 3.12：
 
