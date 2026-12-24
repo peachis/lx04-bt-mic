@@ -1,13 +1,13 @@
 ﻿# Builds app\lx04-mic.apk with Google's command-line tools; no Gradle needed.
-# Needs JDK 11+, Android build-tools and the android-27 platform.
+# Needs JDK 11+, Android build-tools 28+ and the android-27 platform.
 param(
     [string]$JavaHome = $env:JAVA_HOME,
-    [string]$BuildTools = (Get-ChildItem "$env:ANDROID_HOME\build-tools" -Directory -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1).FullName,
+    [string]$BuildTools = (Get-ChildItem "$env:ANDROID_HOME\build-tools" -Directory -ErrorAction SilentlyContinue | Where-Object Name -match '^[\d.]+$' | Sort-Object { [version]$_.Name } | Select-Object -Last 1).FullName,
     [string]$AndroidJar = "$env:ANDROID_HOME\platforms\android-27\android.jar"
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-foreach ($path in "$JavaHome\bin\javac.exe", "$BuildTools\aapt2.exe", $AndroidJar) {
+foreach ($path in "$JavaHome\bin\javac.exe", "$BuildTools\aapt2.exe", "$BuildTools\d8.bat", $AndroidJar) {
     if (!(Test-Path $path)) { throw "Not found: $path. Set JAVA_HOME and ANDROID_HOME, or pass -JavaHome, -BuildTools and -AndroidJar." }
 }
 $env:JAVA_HOME = $JavaHome
@@ -27,6 +27,9 @@ $sources = (Get-ChildItem src, out\gen -Recurse -Filter *.java).FullName
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::Open("$PSScriptRoot\out\base.apk", 'Update')
 [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\out\classes.dex", 'classes.dex') | Out-Null
+foreach ($file in 'LICENSE', 'NOTICE', 'LICENSES\Apache-2.0.txt') {
+    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\..\$file", "assets/$(Split-Path $file -Leaf)") | Out-Null
+}
 $zip.Dispose()
 & "$BuildTools\zipalign.exe" -f 4 out\base.apk out\aligned.apk; Check
 if (!(Test-Path key.jks)) {

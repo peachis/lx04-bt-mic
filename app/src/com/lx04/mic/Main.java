@@ -162,9 +162,10 @@ public class Main extends Activity {
         format(date, timed ? "M月d日 EEEE" : "'连接电脑后校时'");
         BluetoothDevice player = MicService.player;
         String peer = MicService.micPeer;
-        put(link, MicService.pairing() ? "等待配对：在手机或电脑上搜索 " + BluetoothAdapter.getDefaultAdapter().getName()
+        put(link, !MicService.guarded ? "安全警告：ADB 端口未封住\n请不要连接 Wi-Fi"
+                : MicService.pairing() ? "等待配对：在手机或电脑上搜索 " + BluetoothAdapter.getDefaultAdapter().getName()
                 : player == null && peer == null ? "未连接"
-                : (player == null ? "" : "播放 " + player.getName()) + (player == null || peer == null ? "" : "\n")
+                : (player == null ? "" : "播放 " + MicService.label(player)) + (player == null || peer == null ? "" : "\n")
                 + (peer == null ? "" : "麦克风 " + peer));
         boolean on = MicService.micOn, muted = muted();
         show(mic, on ? "麦克风 开" : "麦克风 关", on ? R.drawable.mic : R.drawable.mic_off, on ? Spectrum.MIC : OFF);
@@ -201,7 +202,7 @@ public class Main extends Activity {
         BluetoothDevice[] list = BluetoothAdapter.getDefaultAdapter().getBondedDevices().toArray(new BluetoothDevice[0]);
         String[] names = new String[list.length];
         for (int i = 0; i < list.length; i++)
-            names[i] = list[i].getName() + (list[i].equals(MicService.player) ? "  ·  当前" : "");
+            names[i] = MicService.label(list[i]) + (list[i].equals(MicService.player) ? "  ·  当前" : "");
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle("播放设备")
                 .setItems(names, (d, i) -> MicService.use(list[i]))
