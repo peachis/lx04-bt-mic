@@ -52,8 +52,8 @@ final class Echo {
     synchronized void process(float[] block) {
         for (float v : block) mic[(int) (micCount++ & MASK)] = v;
         if (micCount >= nextSearch) {
-            align();
             nextSearch = micCount + (aligned ? 2 : 1) * 16000;
+            align(); // asks for an earlier search when a jump needs confirming
         }
         for (; done + B + DELAY <= micCount; done += B) hop();
         for (int i = 0; i < block.length; i++) block[i] = out[(int) (taken++ & MASK)];
@@ -103,7 +103,7 @@ final class Echo {
         } else { // confirm a jump before throwing away the learned filter
             pending = true;
             candidate = found;
-            nextSearch = micCount;
+            nextSearch = micCount + 4000;
         }
     }
 

@@ -7,10 +7,10 @@ Check: python lx04_bt.py --check
 import array
 import audioop
 import collections
+import os
 import socket
 import struct
 import sys
-import threading
 import time
 import winreg
 
@@ -23,6 +23,7 @@ PACKET = 320  # 40 ms of mono 4-bit IMA ADPCM
 BLOCK = PACKET * 4  # the same as s16le
 START_BLOCKS = 3  # buffer 120 ms before playing to ride out Bluetooth jitter
 MAX_BLOCKS = 10  # drop the oldest audio beyond 400 ms so delay cannot build up
+LAST_ERROR = os.path.join(os.environ["LOCALAPPDATA"], "LX04Mic", "last-error.txt")  # the exe has no console
 PAIRED = r"SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices"
 
 
@@ -68,17 +69,19 @@ class Player:
 
 def session(on_block=None, seconds=None):
     """Stream until the speaker disconnects (or for `seconds`). Returns the underrun count."""
-    player = Player()
+    player, device, address = Player(), cable(), speaker()
     with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM) as link:
         link.settimeout(15)
-        link.connect((speaker(), CHANNEL))
+        link.connect((address, CHANNEL))
         link.sendall(struct.pack(">q", int(time.time())))
         link.settimeout(5)  # the speaker needs about 2 s to open its microphone
         end = time.monotonic() + seconds if seconds else None
-        with sd.RawOutputStream(samplerate=RATE, blocksize=BLOCK // 2, device=cable(), channels=1, dtype="int16",
-                                callback=player, extra_settings=sd.WasapiSettings(auto_convert=True)):
+        with sd.RawOutputStream(samplerate=RATE, blocksize=BLOCK // 2, device=device, channels=1, dtype="int16",
+                                callback=player, extra_settings=sd.WasapiSettings(auto_convert=True)) as stream:
             pending, state = b"", None
             while end is None or time.monotonic() < end:
+                if not stream.active:
+                    raise RuntimeError("CABLE Input 已停止")
                 chunk = link.recv(4096)
                 if not chunk:
                     break
@@ -111,13 +114,28 @@ def check():
           f"峰值 {max(peaks)}，最大间隔 {max(gaps) * 1000:.0f} ms，断续 {underruns} 次")
 
 
+def report(error):
+    line = time.strftime("%Y-%m-%d %H:%M:%S ") + str(error)
+    if sys.stderr:
+        print(line, file=sys.stderr, flush=True)
+    try:
+        os.makedirs(os.path.dirname(LAST_ERROR), exist_ok=True)
+        with open(LAST_ERROR, "w", encoding="utf-8") as f:
+            f.write(line)
+    except OSError:
+        pass
+
+
 def main():
     while True:
         try:
+            if not sd._initialized:
+                sd._initialize()
             session()
         except (OSError, RuntimeError, sd.PortAudioError) as error:
-            if sys.stderr:
-                print(time.strftime("%H:%M:%S"), error, file=sys.stderr, flush=True)
+            report(error)
+            if sd._initialized:
+                sd._terminate()  # PortAudio lists devices only once; start afresh to see new ones
         time.sleep(3)
 
 
