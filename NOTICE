@@ -1,0 +1,21 @@
+lx04-bt-mic
+Copyright (c) 2026 peachis. MIT License, see LICENSE.
+
+Third-party material under the Apache License 2.0 (see LICENSES/Apache-2.0.txt):
+
+  Material Icons, Google
+    https://github.com/google/material-design-icons
+    app/res/drawable/*.xml. Changed: converted to Android vector drawables,
+    resized and recoloured.
+
+  LX04 PC Bridge, Copyright 2026 LX04 PC Bridge
+    https://github.com/ndpyzwy-0w0/LX04-BRIDGE
+    The tinycap capture command in app/src/com/lx04/mic/MicService.java is
+    adapted from host/hw_capture.py. Changed: capture duration, process
+    handling, and a second command for the playback loopback.
+
+Not included; users install it themselves:
+
+  VB-CABLE, VB-Audio (Vincent Burel), donationware
+    https://vb-audio.com/Cable/
+    Licensing: https://vb-audio.com/Services/licensing.htm

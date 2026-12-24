@@ -64,8 +64,8 @@ Self-checks: the speaker build runs its own; for the PC side, run `python pc\lx0
 
 ## Credits and disclaimer
 
-- The `tinycap` parameters and the fact that `mivpm` holds the microphone were learned from [LX04-BRIDGE](https://github.com/ndpyzwy-0w0/LX04-BRIDGE) (Apache-2.0). None of its code is used
+- The `tinycap` parameters and the fact that `mivpm` holds the microphone were learned from [LX04-BRIDGE](https://github.com/ndpyzwy-0w0/LX04-BRIDGE) (Apache-2.0); the capture command is adapted from it
 - Icons are from Google's [Material Icons](https://github.com/google/material-design-icons), [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- Everything else is under the [MIT](LICENSE) license
+- Everything else is under the [MIT](LICENSE) license; third-party material is listed in [NOTICE](NOTICE)
 
 This is a personal project, not affiliated with or endorsed by Xiaomi or VB-Audio. Names such as "Xiaomi" and "XiaoAI" belong to their respective owners and are used only to describe compatible hardware. The repository contains no firmware or third-party programs. Modifying a device may void its warranty or damage it; proceed at your own risk.

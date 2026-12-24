@@ -62,8 +62,8 @@ powershell -ExecutionPolicy Bypass -File pc\build.ps1
 
 ## 致谢和声明
 
-- `tinycap` 的参数和 `mivpm` 占用麦克风这一点，参考了 [LX04-BRIDGE](https://github.com/ndpyzwy-0w0/LX04-BRIDGE)（Apache-2.0），没有使用它的代码
+- `tinycap` 的参数和 `mivpm` 占用麦克风这一点，参考了 [LX04-BRIDGE](https://github.com/ndpyzwy-0w0/LX04-BRIDGE)（Apache-2.0），其中录音命令由它改写而来
 - 图标来自 Google [Material Icons](https://github.com/google/material-design-icons)，[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- 其余代码采用 [MIT](LICENSE) 许可
+- 其余代码采用 [MIT](LICENSE) 许可，第三方内容见 [NOTICE](NOTICE)
 
 这是个人项目，与小米公司、VB-Audio 没有任何关联，也未获其认可。“小米”“小爱”等名称归各自权利人所有，这里只用来说明兼容的设备。仓库不包含任何固件或第三方程序。改装设备可能失去保修或损坏，风险自负。
